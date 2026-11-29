@@ -121,6 +121,7 @@ node server.mjs
     <table class="api">
       <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
       <tbody>
+        <tr><td><span class="tag post">POST</span></td><td><code>/v1/chat/completions</code></td><td>OpenAI 兼容端点：企业 Agent 改 base_url 直连，鉴权→预算引擎→转发真实模型/mock</td></tr>
         <tr><td><span class="tag post">POST</span></td><td><code>/v1/llm</code></td><td>Agent 发起 LLM 调用，过预算引擎，返回 allow / degrade / deny</td></tr>
         <tr><td><span class="tag post">POST</span></td><td><code>/v1/tool</code></td><td>Agent 发起工具/数据访问，过权限引擎，返回 allow / deny / pending</td></tr>
       </tbody>
@@ -169,9 +170,9 @@ node server.mjs
     <h2 id="arch">架构</h2>
     <p>数据面与控制面分离：数据面在关键路径上做同步判定，控制面提供查询与实时刷新。</p>
     <div style="margin:20px 0"><img src="assets/diagrams/architecture.png" alt="架构图" style="border-radius:14px;border:1px solid var(--line)"/></div>
-    <div class="code"><pre>Agent 运行时 → POST /v1/llm 或 /v1/tool（带 agent_id, trace_id）
+    <div class="code"><pre>Agent 运行时 → POST /v1/chat/completions 或 /v1/llm、/v1/tool（带 agent key / agent_id、trace_id）
    → 鉴权 → 预算引擎(4档) → 权限引擎(allow/deny/pending)
-   → 执行 mock-LLM/工具 → 写 span+cost → 扣预算 → 超阈值告警 → 返回 decision</pre></div>
+   → 转发真实上游/mock-LLM/工具 → 写 span+cost → 扣预算 → 超阈值告警 → 返回 decision</pre></div>
 
     <h2 id="budget">预算护栏</h2>
     <p>每个 Agent 一条预算：<code>limit_usd</code>、<code>action</code>、<code>used_usd</code>、周期滚动重置。四档动作：</p>
@@ -214,7 +215,7 @@ allow  tool:external_http call   requires_approval</pre></div>
       <details><summary>需要安装依赖吗？</summary><p>不需要。零外部依赖，只用 Node 内置模块（http / sqlite / crypto）。</p></details>
       <details><summary>下游是真实模型吗？</summary><p>默认是确定性 mock，便于复现与演示。接入真实模型只需替换 <code>mockLLM</code> 的调用。</p></details>
       <details><summary>数据存哪？</summary><p>本地 SQLite 文件 <code>agentops.db</code>。删除后重启会重新生成演示数据。</p></details>
-      <details><summary>怎么接入我自己的 Agent？</summary><p>让 Agent 的 LLM / 工具调用指向 <code>/v1/llm</code>、<code>/v1/tool</code> 即可，无需改业务逻辑。</p></details>
+      <details><summary>怎么接入我自己的 Agent？</summary><p>把 Agent 的 LLM 调用 base_url 指向 <code>/v1/chat/completions</code>、key 换成 AgentOps 下发的 agent key 即可零改动接入（详见上文「企业 Agent 接入」）；工具/数据访问指向 <code>/v1/tool</code>。</p></details>
     </div>
 
     <div style="margin-top:40px"><a href="index.html" class="btn btn-ghost">← 返回介绍</a></div>
