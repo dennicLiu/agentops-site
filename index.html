@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgentOps · 给生产环境的 Agent 装上运维层</title>
+<meta name="description" content="AgentOps 为运行在生产环境的 AI Agent 提供可观测性、成本护栏、权限审计的统一运维底座——让每个团队敢把 Agent 放上生产。" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="dot"></span> AgentOps</a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">介绍</a>
+      <a href="pricing.html">定价</a>
+      <a href="docs.html">文档</a>
+      <a href="https://github.com/dennicLiu" target="_blank" rel="noopener">GitHub</a>
+      <a href="docs.html" class="nav-cta">快速开始</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="pulse"></span> Agent 的运维层 · Observability / Guardrail / Audit</span>
+    <h1 class="hero-title">让每个 Agent<br/>都<span class="grad-text">敢放上生产</span></h1>
+    <p class="hero-sub">AgentOps 给跑在生产里的 AI Agent 提供可观测性、成本护栏、权限审计的统一运维底座——让你清楚它<b>在哪、花了多少、碰了什么</b>。</p>
+    <div class="hero-actions">
+      <a href="docs.html" class="btn btn-primary">5 分钟接入 →</a>
+      <a href="pricing.html" class="btn btn-ghost">查看定价</a>
+    </div>
+    <div class="hero-note">零外部依赖 · 单命令行启动 · 开源可自托管</div>
+
+    <div class="hero-shot">
+      <img src="assets/shot-dash.png" alt="AgentOps 控制台概览" />
+    </div>
+  </div>
+</section>
+
+<!-- PAIN -->
+<section class="section pain">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">为什么需要 AgentOps</div>
+      <h2>Agent 上了生产，<br/>你却看不见它</h2>
+      <p>Demo 很酷，进了生产全是坑。这些痛点，几乎每个团队都踩过。</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="pain-card"><div class="x">✕</div><h4>它跑挂了，你不知道断在哪</h4><p>多步推理、多工具调用、多 Agent 协作，出错时是一团黑盒，无从定位。</p></div>
+      <div class="pain-card"><div class="x">✕</div><h4>月底账单吓一跳</h4><p>谁在烧 Token？死循环、异常高价调用无人挡，成本完全失控。</p></div>
+      <div class="pain-card"><div class="x">✕</div><h4>它到底碰了什么数据</h4><p>越权读库、外发数据无法拦截，合规审计拿不出证据。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">一个采集管道，三个价值面</div>
+      <h2>可观测 · 成本护栏 · 安全审计</h2>
+      <p>共享同一条事件总线，采集做一次，三块能力叠加——这是 AgentOps 的护城河。</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="feature">
+        <div class="ic">⑃</div>
+        <h3>调用链追踪与回放</h3>
+        <p>每次 Agent 运行 = 一条可查、可回放、可根因定位的 trace。</p>
+        <ul>
+          <li>LLM / 工具 / 检索 span 全采集</li>
+          <li>瀑布图时间线 + 单步 IO</li>
+          <li>根因面板（最慢/最贵/失败）</li>
+          <li>确定性回放 + What-if 换模型</li>
+        </ul>
+      </div>
+      <div class="feature">
+        <div class="ic">$</div>
+        <h3>预算与配额护栏</h3>
+        <p>把"成本不可控"变成"可设上限、超限自动动作、异常即告警"。</p>
+        <ul>
+          <li>多维计量：团队/项目/Agent/模型</li>
+          <li>四档护栏：Observe/Alert/Soft/Hard</li>
+          <li>实时熔断与降级切换</li>
+          <li>成本预测与超支预警</li>
+        </ul>
+      </div>
+      <div class="feature">
+        <div class="ic">◈</div>
+        <h3>权限边界审计</h3>
+        <p>回答"Agent 到底碰了什么"，且可拦截、可举证。</p>
+        <ul>
+          <li>数据/工具访问行级追踪</li>
+          <li>声明式策略，默认拒绝(fail-closed)</li>
+          <li>运行时越权实时拦截</li>
+          <li>不可篡改审计日志 + 审批队列</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="section pain">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">架构</div>
+      <h2>数据面 Gateway + 控制面</h2>
+      <p>每次 LLM / 工具调用都先过策略引擎与预算引擎，再放行，并落 span + cost + audit。</p>
+    </div>
+    <div class="showcase">
+      <img src="assets/diagrams/architecture.png" alt="AgentOps 系统架构图" />
+      <div class="cap">接入层（Gateway/OTel/SDK）→ 数据与计算层（事件总线/策略引擎）→ 存储层 → 应用层</div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREENSHOTS -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">真实界面</div>
+      <h2>不是假数据，是真的在跑</h2>
+      <p>Agent 经数据面调用，实时产生 trace、成本、审计、告警。</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="showcase"><img src="assets/shot-traces.png" alt="调用链与瀑布图"/><div class="cap">调用链 · 瀑布图 + 根因 + 回放</div></div>
+      <div class="showcase"><img src="assets/shot-cost.png" alt="成本护栏"/><div class="cap">成本护栏 · 四档预算在线编辑</div></div>
+      <div class="showcase"><img src="assets/shot-audit.png" alt="安全审计"/><div class="cap">安全审计 · 越权拦截与审批</div></div>
+      <div class="showcase"><img src="assets/shot-ops.png" alt="告警与审批"/><div class="cap">告警 / 审批 · 阈值告警与队列</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><div class="n">3</div><div class="l">核心模块</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">护栏档位</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">外部依赖</div></div>
+      <div class="stat"><div class="n">&lt;50ms</div><div class="l">护栏判定</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="wrap">
+    <h2>今天就把 Agent 放上生产</h2>
+    <p>一行命令启动，接入你的 Agent，看见一切。</p>
+    <div class="hero-actions" style="justify-content:center">
+      <a href="docs.html" class="btn btn-primary">阅读使用文档 →</a>
+      <a href="pricing.html" class="btn btn-ghost">查看定价方案</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><span class="dot"></span> AgentOps</div>
+        <p>给生产环境的 AI Agent 装上运维层。可观测、控成本、可审计。</p>
+      </div>
+      <div class="foot-col"><h5>产品</h5><a href="index.html#features">功能</a><a href="pricing.html">定价</a><a href="docs.html">文档</a></div>
+      <div class="foot-col"><h5>资源</h5><a href="docs.html#quickstart">快速开始</a><a href="docs.html#api">API 参考</a><a href="docs.html#arch">架构</a></div>
+      <div class="foot-col"><h5>社区</h5><a href="https://github.com/dennicLiu" target="_blank" rel="noopener">GitHub</a><a href="#">更新日志</a><a href="#">联系我们</a></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 AgentOps. 保留所有权利。</span><span>Made with ponytail · 零依赖</span></div>
+  </div>
+</footer>
+
+</body>
+</html>

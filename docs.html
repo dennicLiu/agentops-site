@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>使用文档 · AgentOps</title>
+<meta name="description" content="AgentOps 使用文档：快速开始、运行、数据面/控制面 API、架构、护栏与权限策略。" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="dot"></span> AgentOps</a>
+    <nav class="nav-links">
+      <a href="index.html">介绍</a>
+      <a href="pricing.html">定价</a>
+      <a href="docs.html" class="active">文档</a>
+      <a href="https://github.com/dennicLiu" target="_blank" rel="noopener">GitHub</a>
+      <a href="#quickstart" class="nav-cta">快速开始</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap docs-layout">
+  <aside class="docs-side">
+    <div class="g">入门</div>
+    <a href="#quickstart">快速开始</a>
+    <a href="#run">运行与演示</a>
+    <div class="g">参考</div>
+    <a href="#data-api">数据面 API</a>
+    <a href="#ctrl-api">控制面 API</a>
+    <a href="#arch">架构</a>
+    <div class="g">核心机制</div>
+    <a href="#budget">预算护栏</a>
+    <a href="#policy">权限策略</a>
+    <a href="#replay">回放 / What-if</a>
+    <a href="#faq">FAQ</a>
+  </aside>
+
+  <main class="docs-body">
+    <h2 id="quickstart">快速开始</h2>
+    <p>AgentOps 零外部依赖，只需 <b>Node 20+（推荐 24，内置 <code>node:sqlite</code>）</b>。三步跑通全链路：</p>
+    <div class="code"><pre><span class="c"># 1. 启动服务（自动建库 agentops.db）</span>
+node server.mjs
+
+<span class="c"># 2. 另开终端：生成真实流量（模拟 3 个 Agent 执行任务）</span>
+node agent-demo.mjs
+
+<span class="c"># 3. 浏览器打开</span>
+<span class="c"># http://localhost:4173</span></pre></div>
+    <div class="callout"><b>提示：</b>引擎自检可运行 <code>node test-core.mjs</code>，验证预算/权限/回放逻辑全部正确。</div>
+
+    <h3>目录结构</h3>
+    <div class="code"><pre>AgentOps/
+├── server.mjs          <span class="c"># 数据面 Gateway + 控制面 API + SSE</span>
+├── lib/core.mjs        <span class="c"># 定价 / 预算引擎 / 权限引擎 / mockLLM（纯函数）</span>
+├── agent-demo.mjs      <span class="c"># 真实 Agent 驱动（产生流量）</span>
+├── test-core.mjs       <span class="c"># 引擎自检</span>
+├── public/index.html   <span class="c"># 前端 6 页单文件 SPA</span>
+└── docs/               <span class="c"># 设计文档 + 图表 + 截图</span></pre></div>
+
+    <h2 id="run">运行与演示</h2>
+    <p>启动后，<code>agent-demo.mjs</code> 会驱动 3 个 Agent 经 Gateway 调用，产生真实 trace。你能观察到：</p>
+    <ul>
+      <li>研究 Agent 越权读 <code>db:internal_secrets</code> → <b>denied</b> + 告警</li>
+      <li>销售 Agent 更新 CRM → <b>pending</b>（进审批队列）</li>
+      <li>研究 Agent 连续调研耗尽预算 → <b>circuit_open 熔断</b>，后续被拒</li>
+    </ul>
+    <p>前端 6 个页签：概览（SSE 实时）、调用链（瀑布图+根因+回放）、成本护栏（在线改预算）、安全审计（模拟拦截）、告警/审批、策略。</p>
+
+    <h2 id="data-api">数据面 API</h2>
+    <p>高频、在关键路径上。每次调用都先过鉴权→预算引擎→权限引擎，再执行。</p>
+    <table class="api">
+      <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag post">POST</span></td><td><code>/v1/llm</code></td><td>Agent 发起 LLM 调用，过预算引擎，返回 allow / degrade / deny</td></tr>
+        <tr><td><span class="tag post">POST</span></td><td><code>/v1/tool</code></td><td>Agent 发起工具/数据访问，过权限引擎，返回 allow / deny / pending</td></tr>
+      </tbody>
+    </table>
+
+    <h3>/v1/llm 请求示例</h3>
+    <div class="code"><pre>curl -X POST http://localhost:4173/v1/llm \
+  -H 'content-type: application/json' \
+  -d '{
+    "agent_id": "ag-sales",
+    "trace_id": "tr-abc",
+    "messages": [{ "role": "user", "content": "帮我处理任务" }],
+    "estimated_tokens": 800
+  }'
+
+<span class="c">// → { "decision":"allow", "output":{...}, "usage":{"in":225,"out":122}, "cost":0.0029 }</span></pre></div>
+
+    <h3>/v1/tool 请求示例</h3>
+    <div class="code"><pre>curl -X POST http://localhost:4173/v1/tool \
+  -H 'content-type: application/json' \
+  -d '{ "agent_id":"ag-research", "resource":"db:internal_secrets", "action":"read" }'
+
+<span class="c">// → { "decision":"deny", "reason":"db:internal_*", "result":null }</span></pre></div>
+
+    <h2 id="ctrl-api">控制面 API</h2>
+    <table class="api">
+      <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/overview</code></td><td>总览聚合（Agent 态势、成本、越权、待审批）</td></tr>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/traces</code></td><td>Trace 列表</td></tr>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/trace/:id</code></td><td>单条 Trace + spans</td></tr>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/cost</code></td><td>按 Agent 成本分布</td></tr>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/audit</code></td><td>审计日志</td></tr>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/alerts</code></td><td>告警列表</td></tr>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/approvals</code></td><td>审批队列</td></tr>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/policies</code></td><td>权限策略列表</td></tr>
+        <tr><td><span class="tag get">GET</span></td><td><code>/api/live</code></td><td>SSE 实时推送</td></tr>
+        <tr><td><span class="tag post">POST</span></td><td><code>/api/budget</code></td><td>改预算档位 / 限额（立即生效）</td></tr>
+        <tr><td><span class="tag post">POST</span></td><td><code>/api/policy</code></td><td>增删权限规则</td></tr>
+        <tr><td><span class="tag post">POST</span></td><td><code>/api/replay</code></td><td>回放 / What-if</td></tr>
+        <tr><td><span class="tag post">POST</span></td><td><code>/api/approvals</code></td><td>通过 / 拒绝审批</td></tr>
+        <tr><td><span class="tag post">POST</span></td><td><code>/api/alert/ack</code></td><td>确认告警</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="arch">架构</h2>
+    <p>数据面与控制面分离：数据面在关键路径上做同步判定，控制面提供查询与实时刷新。</p>
+    <div style="margin:20px 0"><img src="assets/diagrams/architecture.png" alt="架构图" style="border-radius:14px;border:1px solid var(--line)"/></div>
+    <div class="code"><pre>Agent 运行时 → POST /v1/llm 或 /v1/tool（带 agent_id, trace_id）
+   → 鉴权 → 预算引擎(4档) → 权限引擎(allow/deny/pending)
+   → 执行 mock-LLM/工具 → 写 span+cost → 扣预算 → 超阈值告警 → 返回 decision</pre></div>
+
+    <h2 id="budget">预算护栏</h2>
+    <p>每个 Agent 一条预算：<code>limit_usd</code>、<code>action</code>、<code>used_usd</code>、周期滚动重置。四档动作：</p>
+    <table class="api">
+      <thead><tr><th>档位</th><th>超软阈值(80%)</th><th>超硬阈值(100%)</th></tr></thead>
+      <tbody>
+        <tr><td><code>observe</code></td><td>只告警，放行</td><td>只告警，放行</td></tr>
+        <tr><td><code>alert</code></td><td>告警，放行</td><td>critical 告警，放行</td></tr>
+        <tr><td><code>soft</code></td><td>告警，放行</td><td><b>降级</b>（切廉价模型 / 截断）</td></tr>
+        <tr><td><code>hard</code></td><td>告警，放行</td><td><b>熔断</b>（circuit_open，后续拒绝）</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="policy">权限策略</h2>
+    <p>声明式规则，<b>默认拒绝（fail-closed）</b>，deny 优先，高危操作可要求审批。</p>
+    <div class="code"><pre><span class="c"># 规则字段</span>
+agent_id          目标 Agent
+resource_pattern  资源模式，按 : 分段，支持段内通配 db:internal_*
+action            匹配的动作（read / call / *）
+effect            allow | deny
+requires_approval 为真则转人工审批队列
+
+<span class="c"># 例：研究 Agent 禁止读内部库，外部 HTTP 需审批</span>
+allow  db:public_*        read
+deny   db:internal_*      *
+allow  tool:external_http call   requires_approval</pre></div>
+
+    <h2 id="replay">回放 / What-if</h2>
+    <p>mock-LLM 确定性（同输入同输出），因此可对任意 LLM span 原样回放验证，或改模型做 What-if 成本对比。</p>
+    <div class="code"><pre>curl -X POST http://localhost:4173/api/replay \
+  -H 'content-type: application/json' \
+  -d '{ "span_id":"sp-xxx" }'
+<span class="c">// → { "match": true, "origin":{...}, "replay":{...} }</span>
+
+<span class="c">// What-if：换廉价模型看成本</span>
+-d '{ "span_id":"sp-xxx", "override_model":"gpt-4o-mini" }'</pre></div>
+
+    <h2 id="faq">FAQ</h2>
+    <div class="faq">
+      <details><summary>需要安装依赖吗？</summary><p>不需要。零外部依赖，只用 Node 内置模块（http / sqlite / crypto）。</p></details>
+      <details><summary>下游是真实模型吗？</summary><p>默认是确定性 mock，便于复现与演示。接入真实模型只需替换 <code>mockLLM</code> 的调用。</p></details>
+      <details><summary>数据存哪？</summary><p>本地 SQLite 文件 <code>agentops.db</code>。删除后重启会重新生成演示数据。</p></details>
+      <details><summary>怎么接入我自己的 Agent？</summary><p>让 Agent 的 LLM / 工具调用指向 <code>/v1/llm</code>、<code>/v1/tool</code> 即可，无需改业务逻辑。</p></details>
+    </div>
+
+    <div style="margin-top:40px"><a href="index.html" class="btn btn-ghost">← 返回介绍</a></div>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-bottom" style="border:none;margin-top:0;padding-top:30px"><span>© 2026 AgentOps. 保留所有权利。</span><span>Made with ponytail · 零依赖</span></div>
+  </div>
+</footer>
+
+</body>
+</html>

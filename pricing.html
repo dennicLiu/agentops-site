@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>定价 · AgentOps</title>
+<meta name="description" content="AgentOps 定价方案：Free / Starter / Growth / Enterprise。按活跃 Agent 数与数据保留期计费。" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="dot"></span> AgentOps</a>
+    <nav class="nav-links">
+      <a href="index.html">介绍</a>
+      <a href="pricing.html" class="active">定价</a>
+      <a href="docs.html">文档</a>
+      <a href="https://github.com/dennicLiu" target="_blank" rel="noopener">GitHub</a>
+      <a href="docs.html" class="nav-cta">快速开始</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section" style="padding-top:64px">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">定价</div>
+      <h2>按规模付费，<br/>从个人到企业</h2>
+      <p>按活跃 Agent 数 + 数据保留期阶梯 + span 量计费。随时可升级，不锁定。</p>
+    </div>
+
+    <div class="price-grid">
+      <!-- Free -->
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">$0<small> /月</small></div>
+        <div class="desc">适合个人开发者尝鲜与本地自托管。</div>
+        <ul>
+          <li>1 个活跃 Agent</li>
+          <li>10 万 span / 月</li>
+          <li>7 天数据保留</li>
+          <li>成本护栏（Observe / Alert）</li>
+          <li class="no">护栏执行（Soft / Hard）</li>
+          <li class="no">权限策略 + 运行时拦截</li>
+          <li class="no">审计导出 / WORM</li>
+        </ul>
+        <a href="docs.html" class="btn btn-ghost">开始使用</a>
+      </div>
+
+      <!-- Starter -->
+      <div class="plan pop">
+        <span class="badge-pop">最受欢迎</span>
+        <h3>Starter</h3>
+        <div class="price">$99<small> /月</small></div>
+        <div class="desc">适合已上生产的小团队。</div>
+        <ul>
+          <li>10 个活跃 Agent</li>
+          <li>500 万 span / 月</li>
+          <li>30 天数据保留</li>
+          <li>四档护栏（含降级 / 熔断）</li>
+          <li>基础权限策略 + 拦截</li>
+          <li>基础审计导出</li>
+          <li class="no">PII 检测</li>
+        </ul>
+        <a href="docs.html" class="btn btn-primary">立即开始 →</a>
+      </div>
+
+      <!-- Growth -->
+      <div class="plan">
+        <h3>Growth</h3>
+        <div class="price">$299<small> /月</small></div>
+        <div class="desc">适合规模化运营 Agent 的团队。</div>
+        <ul>
+          <li>50 个活跃 Agent</li>
+          <li>3000 万 span / 月</li>
+          <li>90 天数据保留</li>
+          <li>四档护栏 + 成本预测</li>
+          <li>完整权限策略 + 审批流</li>
+          <li>审计导出 / WORM</li>
+          <li>PII 检测 / 脱敏</li>
+        </ul>
+        <a href="docs.html" class="btn btn-ghost">开始使用</a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="plan">
+        <h3>Enterprise</h3>
+        <div class="price">另议</div>
+        <div class="desc">适合有合规与私有化诉求的企业。</div>
+        <ul>
+          <li>活跃 Agent 不限</li>
+          <li>span 量不限</li>
+          <li>数据保留定制</li>
+          <li>全部 Growth 能力</li>
+          <li>SSO / SCIM</li>
+          <li>私有化部署</li>
+          <li>专属 SLA + 支持</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">联系我们</a>
+      </div>
+    </div>
+
+    <p class="hero-note" style="text-align:center;margin-top:28px">所有套餐均含：调用链追踪、瀑布图、根因面板、确定性回放、实时看板（SSE）。</p>
+  </div>
+</section>
+
+<!-- 功能对比 -->
+<section class="section pain">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">功能对比</div>
+      <h2>各套餐能力一览</h2>
+    </div>
+    <table class="api" style="background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden">
+      <thead><tr><th>能力</th><th>Free</th><th>Starter</th><th>Growth</th><th>Enterprise</th></tr></thead>
+      <tbody>
+        <tr><td>活跃 Agent 数</td><td>1</td><td>10</td><td>50</td><td>不限</td></tr>
+        <tr><td>月 span 量</td><td>10 万</td><td>500 万</td><td>3000 万</td><td>不限</td></tr>
+        <tr><td>数据保留</td><td>7 天</td><td>30 天</td><td>90 天</td><td>定制</td></tr>
+        <tr><td>调用链追踪 / 回放</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>护栏 Observe / Alert</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>护栏 Soft / Hard</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>权限策略 + 拦截</td><td>—</td><td>基础</td><td>✓</td><td>✓</td></tr>
+        <tr><td>审计导出 / WORM</td><td>—</td><td>基础</td><td>✓</td><td>✓</td></tr>
+        <tr><td>PII 检测 / 脱敏</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+        <tr><td>SSO / SCIM</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+        <tr><td>私有化部署</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><div class="kicker">常见问题</div><h2>FAQ</h2></div>
+    <div class="faq">
+      <details open><summary>计费维度是什么？</summary><p>按「活跃 Agent 数 + 数据保留期 + span 量」三要素计费。活跃 Agent 指当月有实际调用的 Agent。超出套餐的 span 量可按量加购。</p></details>
+      <details><summary>可以自托管吗？</summary><p>可以。AgentOps 零外部依赖、开源可自托管，Free 套餐即可本地运行；Enterprise 提供官方私有化部署与 SLA 支持。</p></details>
+      <details><summary>护栏会误伤正常业务吗？</summary><p>四档护栏从"仅提示"到"熔断"逐级增强，默认 Observe 零风险接入。你可按 Agent 粒度设置阈值与动作，超限行为完全可控。</p></details>
+      <details><summary>数据安全怎么保证？</summary><p>传输 TLS、静态 AES-256 加密、租户级隔离；审计日志不可篡改(WORM)；Enterprise 支持数据驻留与私有化，数据不出你的环境。</p></details>
+      <details><summary>支持哪些框架？</summary><p>首批支持 LangChain/LangGraph、OpenAI Agents SDK、CrewAI，并兼容 OTel GenAI 语义。也支持通过 Gateway 无侵入接入任意自研 Agent。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap">
+    <h2>从一个 Agent 开始</h2>
+    <p>免费套餐即可本地跑通全链路。</p>
+    <div class="hero-actions" style="justify-content:center">
+      <a href="docs.html" class="btn btn-primary">阅读使用文档 →</a>
+      <a href="index.html" class="btn btn-ghost">返回介绍</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><div class="brand"><span class="dot"></span> AgentOps</div><p>给生产环境的 AI Agent 装上运维层。可观测、控成本、可审计。</p></div>
+      <div class="foot-col"><h5>产品</h5><a href="index.html#features">功能</a><a href="pricing.html">定价</a><a href="docs.html">文档</a></div>
+      <div class="foot-col"><h5>资源</h5><a href="docs.html#quickstart">快速开始</a><a href="docs.html#api">API 参考</a><a href="docs.html#arch">架构</a></div>
+      <div class="foot-col"><h5>社区</h5><a href="https://github.com/dennicLiu" target="_blank" rel="noopener">GitHub</a><a href="#">更新日志</a><a href="#">联系我们</a></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 AgentOps. 保留所有权利。</span><span>Made with ponytail · 零依赖</span></div>
+  </div>
+</footer>
+
+</body>
+</html>
