@@ -28,6 +28,7 @@
     <div class="g">入门</div>
     <a href="#quickstart">快速开始</a>
     <a href="#run">运行与演示</a>
+    <a href="#integrate">企业 Agent 接入</a>
     <div class="g">参考</div>
     <a href="#data-api">数据面 API</a>
     <a href="#ctrl-api">控制面 API</a>
@@ -69,6 +70,51 @@ node agent-demo.mjs
       <li>研究 Agent 连续调研耗尽预算 → <b>circuit_open 熔断</b>，后续被拒</li>
     </ul>
     <p>前端 6 个页签：概览（SSE 实时）、调用链（瀑布图+根因+回放）、成本护栏（在线改预算）、安全审计（模拟拦截）、告警/审批、策略。</p>
+
+    <h2 id="integrate">企业 Agent 接入</h2>
+    <p>企业已开发好的 Agent <b>基本不用改业务代码</b>：把 LLM 请求的 <code>base_url</code> 指向 AgentOps 网关、把模型 key 换成 AgentOps 下发的 <code>agent key</code> 即可。AgentOps 作为 <b>AI Gateway</b> 负责鉴权、预算护栏、权限拦截、计量、审计、追踪，再转发给真实模型。</p>
+    <div class="callout"><b>三种方式：</b>A. Gateway 直连（改 base_url，零侵入，推荐）· B. SDK/适配层包裹（自研协议）· C. 仅观测上报（OTel，过渡）</div>
+
+    <h3>改造前 → 改造后（OpenAI SDK）</h3>
+    <div class="code"><pre><span class="c"># 改造前</span>
+client = OpenAI(api_key="sk-企业真实key")
+
+<span class="c"># 改造后：只改 2 个参数，业务代码不变</span>
+client = OpenAI(
+    base_url="https://agentops.your-company.com/v1",  <span class="c"># 指向网关</span>
+    api_key="key-销售agent",                            <span class="c"># AgentOps 下发的 agent key</span>
+)</pre></div>
+
+    <h3>网关侧配置真实上游（一次性）</h3>
+    <div class="code"><pre><span class="c"># 指向真实模型（OpenAI / Azure / DeepSeek / vLLM / Ollama 等 OpenAI 兼容均可）</span>
+export OPENAI_BASE_URL="https://api.deepseek.com/v1"
+export OPENAI_API_KEY="sk-真实上游key"
+node server.mjs
+<span class="c"># 不配置则回退确定性 mock，便于本地演示</span></pre></div>
+
+    <h3>零改动直连示例（Node）</h3>
+    <div class="code"><pre>const r = await fetch("https://agentops.your-company.com/v1/chat/completions", {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    "authorization": "Bearer key-销售agent",   <span class="c">// AgentOps agent key</span>
+    "x-session-id": "enterprise-demo"
+  },
+  body: JSON.stringify({ model: "gpt-4o", messages: [{ role: "user", content: "你好" }] })
+});
+<span class="c">// 响应头带回治理信息：</span>
+<span class="c">// x-agentops-decision: allow | degrade | deny</span>
+<span class="c">// x-agentops-trace: 本次 trace ID（控制台可查全链路）</span></pre></div>
+
+    <h3>拒绝时的标准错误码（不破坏 Agent 逻辑）</h3>
+    <table class="api">
+      <thead><tr><th>场景</th><th>HTTP</th><th>error.type</th></tr></thead>
+      <tbody>
+        <tr><td>key 无效</td><td>401</td><td><code>invalid_api_key</code></td></tr>
+        <tr><td>预算耗尽 / 熔断</td><td>429</td><td><code>insufficient_quota</code></td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:14px">实测：经网关转发真实上游 <code>source=upstream</code>、token 计量、按模型计价、预算熔断（429）、鉴权（401）全部生效。</p>
 
     <h2 id="data-api">数据面 API</h2>
     <p>高频、在关键路径上。每次调用都先过鉴权→预算引擎→权限引擎，再执行。</p>
