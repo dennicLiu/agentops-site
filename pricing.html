@@ -31,6 +31,11 @@
       <p>按活跃 Agent 数 + 数据保留期阶梯 + span 量计费。随时可升级，不锁定。</p>
     </div>
 
+    <div class="callout" style="max-width:760px;margin:0 auto 34px;text-align:center">
+      💳 <b>收费由 RapidAPI 托管处理</b>（信用卡、按月扣费、发票）。订阅后在 RapidAPI 后台获取 API 密钥，直接调用 AgentOps 网关。
+      <br/><a href="https://rapidapi.com/" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600">前往 RapidAPI 注册 / 订阅 →</a>
+    </div>
+
     <div class="price-grid">
       <!-- Free -->
       <div class="plan">
@@ -46,10 +51,8 @@
           <li class="no">权限策略 + 运行时拦截</li>
           <li class="no">审计导出 / WORM</li>
         </ul>
-        <a href="docs.html" class="btn btn-ghost">开始使用</a>
+        <a href="#" class="btn btn-ghost" data-plan="free" onclick="return subscribe('free')">免费开始</a>
       </div>
-
-      <!-- Starter -->
       <div class="plan pop">
         <span class="badge-pop">最受欢迎</span>
         <h3>Starter</h3>
@@ -64,7 +67,7 @@
           <li>基础审计导出</li>
           <li class="no">PII 检测</li>
         </ul>
-        <a href="docs.html" class="btn btn-primary">立即开始 →</a>
+        <a href="#" class="btn btn-primary" data-plan="starter" onclick="return subscribe('starter')">立即订阅 →</a>
       </div>
 
       <!-- Growth -->
@@ -81,7 +84,7 @@
           <li>审计导出 / WORM</li>
           <li>PII 检测 / 脱敏</li>
         </ul>
-        <a href="docs.html" class="btn btn-ghost">开始使用</a>
+        <a href="#" class="btn btn-ghost" data-plan="growth" onclick="return subscribe('growth')">订阅 Growth</a>
       </div>
 
       <!-- Enterprise -->
@@ -98,7 +101,7 @@
           <li>私有化部署</li>
           <li>专属 SLA + 支持</li>
         </ul>
-        <a href="#" class="btn btn-ghost">联系我们</a>
+        <a href="mailto:sales@agentops.example?subject=AgentOps 企业版咨询" class="btn btn-ghost">联系我们</a>
       </div>
     </div>
 
@@ -169,5 +172,33 @@
   </div>
 </footer>
 
+<script>
+  // ===== RapidAPI 订阅配置 =====
+  // 注册 RapidAPI 并把 AgentOps 上架后，把你的 API 页面地址填到 listingUrl。
+  // 形如：https://rapidapi.com/<你的用户名>/api/agentops
+  // 若 RapidAPI 后台为每个套餐提供了独立订阅直达链接，可填到 plans 里（可选）。
+  const RAPIDAPI = {
+    listingUrl: "https://rapidapi.com/",   // ← 上架后替换为你的 API 页面
+    registerUrl: "https://rapidapi.com/",
+    plans: {
+      // free:    "https://rapidapi.com/<user>/api/agentops/pricing...",
+      // starter: "...",
+      // growth:  "...",
+    }
+  };
+  function subscribe(plan) {
+    if (plan === 'free') { location.href = 'docs.html'; return false; }
+    const direct = RAPIDAPI.plans[plan];
+    const url = direct || (RAPIDAPI.listingUrl + '#pricing');
+    // 未替换占位地址时，提示先完成上架
+    if (RAPIDAPI.listingUrl === "https://rapidapi.com/") {
+      alert("RapidAPI 订阅暂未上架。\n\n接入步骤见 docs.html#rapidapi：\n1) 在 rapidapi.com 注册并上架 AgentOps API\n2) 配置套餐定价\n3) 把 API 页面地址填入 pricing.html 的 RAPIDAPI.listingUrl\n\n目前先点击「阅读使用文档」本地运行。");
+      location.href = 'docs.html#rapidapi';
+      return false;
+    }
+    window.open(url, '_blank', 'noopener');
+    return false;
+  }
+</script>
 </body>
 </html>

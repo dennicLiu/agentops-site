@@ -29,6 +29,7 @@
     <a href="#quickstart">快速开始</a>
     <a href="#run">运行与演示</a>
     <a href="#integrate">企业 Agent 接入</a>
+    <a href="#rapidapi">RapidAPI 上架计费</a>
     <div class="g">参考</div>
     <a href="#data-api">数据面 API</a>
     <a href="#ctrl-api">控制面 API</a>
@@ -115,6 +116,38 @@ node server.mjs
       </tbody>
     </table>
     <p class="muted" style="font-size:14px">实测：经网关转发真实上游 <code>source=upstream</code>、token 计量、按模型计价、预算熔断（429）、鉴权（401）全部生效。</p>
+
+    <h2 id="rapidapi">RapidAPI 上架计费</h2>
+    <p>AgentOps 网关作为 API 上架 <b>RapidAPI</b>，由 RapidAPI 托管订阅与真实收款（信用卡、按月扣费、发票），你按套餐拿到分成。订阅者的请求经 RapidAPI 代理转发到你的网关，带上代理头。</p>
+
+    <h3>网关已内建 RapidAPI 支持</h3>
+    <p>网关识别 RapidAPI 代理头，<b>自动为订阅者开通账户并按套餐配额计费/限流</b>，无需自建账号体系：</p>
+    <table class="api">
+      <thead><tr><th>RapidAPI 代理头</th><th>网关行为</th></tr></thead>
+      <tbody>
+        <tr><td><code>X-RapidAPI-Key</code></td><td>标识订阅者来源（无需 AgentOps 自签 key）</td></tr>
+        <tr><td><code>X-RapidAPI-User</code></td><td>映射为独立 Agent 账户 <code>rapid-&lt;user&gt;</code></td></tr>
+        <tr><td><code>X-RapidAPI-Subscription</code></td><td>按套餐名初始化预算/护栏（free/starter/growth/ultimate）</td></tr>
+      </tbody>
+    </table>
+    <div class="code"><pre><span class="c"># 订阅者调用（无需 AgentOps key，仅 RapidAPI 头）</span>
+curl -X POST https://your-gateway/v1/chat/completions \
+  -H 'X-RapidAPI-Key: &lt;RapidAPI 密钥&gt;' \
+  -H 'X-RapidAPI-User: alice77' \
+  -H 'X-RapidAPI-Subscription: starter' \
+  -H 'content-type: application/json' \
+  -d '{"model":"gpt-4o","messages":[{"role":"user","content":"你好"}]}'
+<span class="c">// → 自动开通 rapid-alice77，按 starter 套餐预算计费</span></pre></div>
+
+    <h3>上架步骤（需你本人操作）</h3>
+    <ol>
+      <li>在 <a href="https://rapidapi.com/" target="_blank" rel="noopener">rapidapi.com</a> 注册（Provider 账号），完成身份/收款 KYC。</li>
+      <li>「Add New API」→ 填写 AgentOps（如 base URL 指向你的网关、OpenAPI 描述 <code>/v1/chat/completions</code>）。</li>
+      <li>配置套餐 <b>Pricing Plans</b>：Free / Starter / Growth / Ultimate，设月费与每月请求额度（对应网关里的 <code>RAPIDAPI_PLANS</code>）。</li>
+      <li>把生成的 API 页面地址填入 <code>pricing.html</code> 的 <code>RAPIDAPI.listingUrl</code>，定价页订阅按钮即生效。</li>
+      <li>RapidAPI 负责向订阅者收款并定期与你结算。</li>
+    </ol>
+    <div class="callout"><b>说明：</b>注册、KYC、上架与定价需你的账号完成，我无法代办；网关侧的订阅者识别、套餐配额、计费与追踪已就绪并验证通过。</div>
 
     <h2 id="data-api">数据面 API</h2>
     <p>高频、在关键路径上。每次调用都先过鉴权→预算引擎→权限引擎，再执行。</p>
