@@ -1,0 +1,156 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AgentOps — AI Gateway (Observability · Cost Guardrail · Audit)",
+    "description": "给生产环境的 AI Agent 装上运维层：所有 LLM/工具调用经网关，自动做预算护栏、权限拦截、计量与调用链追踪。OpenAI 兼容，改 base_url 即接入。",
+    "version": "1.0.0",
+    "contact": { "name": "AgentOps", "url": "https://github.com/dennicLiu/agentops-site" }
+  },
+  "servers": [
+    { "url": "https://your-agentops-gateway.example.com", "description": "替换为你的 AgentOps 网关公网地址" }
+  ],
+  "security": [{ "RapidAPIKey": [] }],
+  "components": {
+    "securitySchemes": {
+      "RapidAPIKey": { "type": "apiKey", "in": "header", "name": "X-RapidAPI-Key" }
+    },
+    "schemas": {
+      "ChatMessage": {
+        "type": "object",
+        "required": ["role"],
+        "properties": {
+          "role": { "type": "string", "enum": ["system", "user", "assistant", "tool"] },
+          "content": { "type": "string" }
+        }
+      },
+      "ChatCompletionRequest": {
+        "type": "object",
+        "required": ["model", "messages"],
+        "properties": {
+          "model": { "type": "string", "example": "gpt-4o" },
+          "messages": { "type": "array", "items": { "$ref": "#/components/schemas/ChatMessage" } },
+          "tools": { "type": "array", "items": { "type": "object" } },
+          "temperature": { "type": "number", "example": 0.7 }
+        }
+      },
+      "ChatCompletionResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "object": { "type": "string", "example": "chat.completion" },
+          "model": { "type": "string" },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": { "type": "integer" },
+                "message": { "$ref": "#/components/schemas/ChatMessage" },
+                "finish_reason": { "type": "string" }
+              }
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "prompt_tokens": { "type": "integer" },
+              "completion_tokens": { "type": "integer" },
+              "total_tokens": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "ToolRequest": {
+        "type": "object",
+        "required": ["agent_id", "resource"],
+        "properties": {
+          "agent_id": { "type": "string", "example": "ag-sales" },
+          "tool": { "type": "string", "example": "crm_update" },
+          "resource": { "type": "string", "example": "db:customers" },
+          "action": { "type": "string", "example": "read" },
+          "args": { "type": "object" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "example": "insufficient_quota" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "健康检查",
+        "tags": ["System"],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/v1/chat/completions": {
+      "post": {
+        "operationId": "chatCompletions",
+        "summary": "LLM 对话（OpenAI 兼容，经预算护栏/权限/计量）",
+        "tags": ["LLM"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChatCompletionRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-agentops-decision": { "description": "allow / degrade / deny", "schema": { "type": "string" } },
+              "x-agentops-trace": { "description": "本次 trace ID", "schema": { "type": "string" } },
+              "x-agentops-source": { "description": "upstream / mock", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChatCompletionResponse" } }
+            }
+          },
+          "401": { "description": "无效密钥", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "description": "预算耗尽/熔断", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/v1/tool": {
+      "post": {
+        "operationId": "toolAccess",
+        "summary": "工具/数据访问（经权限引擎，返回 allow/deny/pending）",
+        "tags": ["Tool"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ToolRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "decision": { "type": "string", "example": "allow" },
+                    "reason": { "type": "string", "nullable": true },
+                    "result": { "type": "object", "nullable": true }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

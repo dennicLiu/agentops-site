@@ -140,14 +140,21 @@ curl -X POST https://your-gateway/v1/chat/completions \
 <span class="c">// → 自动开通 rapid-alice77，按 starter 套餐预算计费</span></pre></div>
 
     <h3>上架步骤（需你本人操作）</h3>
+    <p>已备好<b>可导入的上架包</b>：<a href="rapidapi/openapi.json" download>下载 OpenAPI 规范 openapi.json</a>（含 <code>/v1/health</code>、<code>/v1/chat/completions</code>、<code>/v1/tool</code>），在 RapidAPI「Add New API → Import OpenAPI」直接导入。</p>
     <ol>
       <li>在 <a href="https://rapidapi.com/" target="_blank" rel="noopener">rapidapi.com</a> 注册（Provider 账号），完成身份/收款 KYC。</li>
-      <li>「Add New API」→ 填写 AgentOps（如 base URL 指向你的网关、OpenAPI 描述 <code>/v1/chat/completions</code>）。</li>
-      <li>配置套餐 <b>Pricing Plans</b>：Free / Starter / Growth / Ultimate，设月费与每月请求额度（对应网关里的 <code>RAPIDAPI_PLANS</code>）。</li>
+      <li>「Add New API」→ 填上架文案（见下）→ Base URL 指向你的网关公网地址。</li>
+      <li>「Import OpenAPI」上传 <a href="rapidapi/openapi.json" download>openapi.json</a>，自动生成端点。</li>
+      <li>配置套餐 <b>Pricing Plans</b>（Free/Starter/Growth/Ultimate），与网关 <code>RAPIDAPI_PLANS</code> 对齐。</li>
       <li>把生成的 API 页面地址填入 <code>pricing.html</code> 的 <code>RAPIDAPI.listingUrl</code>，定价页订阅按钮即生效。</li>
-      <li>RapidAPI 负责向订阅者收款并定期与你结算。</li>
     </ol>
-    <div class="callout"><b>说明：</b>注册、KYC、上架与定价需你的账号完成，我无法代办；网关侧的订阅者识别、套餐配额、计费与追踪已就绪并验证通过。</div>
+    <div class="callout"><b>说明：</b>注册、KYC、上架与定价需你的账号完成，我无法代办；上架包（OpenAPI + 文案 + 套餐）与网关侧订阅者识别/配额/计费均已就绪并验证通过。</div>
+
+    <h3>上架文案（复制到 RapidAPI）</h3>
+    <div class="code"><pre><span class="c"># Short Description</span>
+给生产环境的 AI Agent 装上运维层：可观测、控成本、可审计的 OpenAI 兼容网关。
+<span class="c"># Category</span>
+AI / Machine Learning</pre></div>
 
     <h2 id="data-api">数据面 API</h2>
     <p>高频、在关键路径上。每次调用都先过鉴权→预算引擎→权限引擎，再执行。</p>
